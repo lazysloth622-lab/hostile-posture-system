@@ -1,0 +1,706 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>HADS // Hostile Activity Detection System</title><style>:root{--bg:#0a0f1a;--panel:#111827;--panel2:#182134;--border:#1f2b3f;--green:#22ff88;--red:#ff3355;--amber:#ffaa00;--cyan:#3ee6ff;--text:#e8eaf0;--gray:#8a94a6;--dim:#5b6678;}*{margin:0;padding:0;box-sizing:border-box;}*,*::before,*::after{box-sizing:border-box;}body{background:var(--bg);color:var(--text);font-family:Consolas,"Courier New",monospace;background-image:linear-gradient(rgba(31,43,63,0.22) 1px,transparent 1px),linear-gradient(90deg,rgba(31,43,63,0.22) 1px,transparent 1px);background-size:36px 36px;min-height:100vh;display:flex;overflow-x:hidden;}h1,h2,h3,h4,.serif-text{font-family:Georgia,serif;letter-spacing:0.5px;}.corner-frame{position:relative;}.corner-frame::before,.corner-frame::after{content:"";position:absolute;width:8px;height:8px;pointer-events:none;z-index:4;}.corner-frame::before{top:0;left:0;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan);}.corner-frame::after{bottom:0;right:0;border-bottom:2px solid var(--cyan);border-right:2px solid var(--cyan);}.app-shell{display:flex;height:100vh;width:100vw;overflow:hidden;}.sidebar{width:250px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;transition:width 0.25s ease;position:relative;z-index:20;flex-shrink:0;}.sidebar.collapsed{width:66px;}.sidebar-brand{padding:14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:rgba(10,15,26,0.6);}.brand-content{display:flex;align-items:center;gap:10px;overflow:hidden;white-space:nowrap;}.brand-icon{flex-shrink:0;display:flex;align-items:center;}.brand-info{display:flex;flex-direction:column;}.sidebar.collapsed .brand-info{display:none;}.brand-title{font-size:1.15rem;font-weight:900;letter-spacing:2px;color:var(--green);}.brand-subtitle{font-size:0.55rem;color:var(--gray);letter-spacing:0.5px;}.collapse-toggle{background:transparent;border:1px solid var(--border);color:var(--gray);width:26px;height:26px;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;}.collapse-toggle:hover{color:var(--cyan);border-color:var(--cyan);}.sidebar-nav{padding:16px 8px;display:flex;flex-direction:column;gap:6px;flex:1;}.nav-link{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:4px;background:transparent;border:1px solid transparent;color:var(--gray);font-family:inherit;font-size:0.82rem;font-weight:bold;cursor:pointer;text-align:left;width:100%;transition:.2s;white-space:nowrap;}.nav-link:hover{color:var(--text);background:rgba(31,43,63,0.4);border-color:var(--border);}.nav-link.active{color:var(--green);background:rgba(34,255,136,0.08);border-color:rgba(34,255,136,0.35);box-shadow:inset 3px 0 0 var(--green);}.nav-icon{flex-shrink:0;width:18px;height:18px;display:flex;align-items:center;}.sidebar.collapsed .nav-label{display:none;}.sidebar-footer{padding:12px 14px;border-top:1px solid var(--border);background:rgba(10,15,26,0.5);font-size:0.7rem;display:flex;flex-direction:column;gap:5px;}.sidebar.collapsed .sidebar-footer{display:none;}.system-live-badge{display:flex;align-items:center;gap:8px;color:var(--green);font-weight:bold;}.pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s infinite ease-in-out;display:inline-block;}.pulse-dot.amber{background:var(--amber);box-shadow:0 0 8px var(--amber);}.pulse-dot.red{background:var(--red);box-shadow:0 0 8px var(--red);}@keyframes pulse{0%{transform:scale(0.9);opacity:0.8;}50%{transform:scale(1.2);opacity:1;}100%{transform:scale(0.9);opacity:0.8;}}.main-workspace{flex:1;display:flex;flex-direction:column;overflow:hidden;}.top-header{height:56px;background:var(--panel);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;z-index:10;}.header-title-box{display:flex;align-items:baseline;gap:10px;}.page-header-title{font-size:1rem;font-weight:bold;color:var(--text);letter-spacing:1px;}.page-header-sub{font-size:0.7rem;color:var(--dim);}.header-right{display:flex;align-items:center;gap:12px;}.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:16px;font-size:0.7rem;font-weight:bold;font-family:inherit;}.pill-mock{background:rgba(255,170,0,0.12);color:var(--amber);border:1px solid rgba(255,170,0,0.4);}.pill-status{background:rgba(34,255,136,0.1);color:var(--green);border:1px solid rgba(34,255,136,0.3);}.pill-status.offline{background:rgba(255,51,85,0.12);color:var(--red);border-color:rgba(255,51,85,0.4);}.utc-clock-display{font-size:0.82rem;color:var(--cyan);font-weight:bold;background:var(--bg);padding:4px 8px;border:1px solid var(--border);border-radius:4px;}.content-scroll{flex:1;overflow-y:auto;padding:20px;}.tab-page{display:none;width:100%;max-width:1400px;margin:0 auto;}.tab-page.active{display:block;animation:fadeIn 0.2s ease-in-out;}@keyframes fadeIn{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:translateY(0);}}.card{background:var(--panel);border:1px solid var(--border);border-radius:5px;padding:18px;margin-bottom:18px;}.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid rgba(31,43,63,0.6);}.card-title{font-size:0.75rem;font-weight:bold;color:var(--gray);text-transform:uppercase;letter-spacing:1px;display:flex;align-items:center;gap:8px;}.dash-hero{background:linear-gradient(135deg,rgba(17,24,39,0.95),rgba(24,33,52,0.85));border:1px solid var(--border);border-left:4px solid var(--green);padding:20px 24px;border-radius:4px;display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}.dash-greeting{font-size:1.45rem;font-weight:bold;color:#fff;margin-bottom:4px;}.dash-subline{font-size:0.78rem;color:var(--gray);}.dash-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px;}.kpi-card{background:var(--panel);border:1px solid var(--border);padding:16px;border-radius:4px;transition:border-color 0.2s,transform 0.2s;}.kpi-card:hover{border-color:var(--cyan);transform:translateY(-2px);}.kpi-label{font-size:0.68rem;color:var(--gray);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}.kpi-value{font-size:2rem;font-weight:bold;color:var(--green);line-height:1.1;}.kpi-value.dim{color:var(--dim);font-size:1.35rem;}.kpi-hint{font-size:0.65rem;color:var(--dim);margin-top:6px;}.quick-actions-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px;}.btn-action-hero{background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:16px 18px;border-radius:5px;font-family:inherit;font-size:0.85rem;font-weight:bold;cursor:pointer;text-align:left;display:flex;justify-content:space-between;align-items:center;transition:.2s;}.btn-action-hero:hover{border-color:var(--cyan);background:rgba(62,230,255,0.08);transform:translateX(3px);color:var(--cyan);}.recent-alerts-table{width:100%;border-collapse:collapse;font-size:0.78rem;}.recent-alerts-table th{text-align:left;padding:8px 12px;font-size:0.65rem;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--border);letter-spacing:1px;}.recent-alerts-table td{padding:10px 12px;border-bottom:1px solid rgba(31,43,63,0.4);}.recent-alerts-table tr:hover td{background:rgba(31,43,63,0.3);cursor:pointer;}.live-grid{display:grid;grid-template-columns:1fr 320px;gap:18px;margin-bottom:18px;}.video-box-wrap{background:#000;border:1px solid var(--border);border-radius:5px;overflow:hidden;display:flex;flex-direction:column;position:relative;}.video-header-bar{padding:8px 14px;background:rgba(17,24,39,0.85);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:0.7rem;color:var(--gray);}.video-frame-container{position:relative;width:100%;aspect-ratio:16 / 9;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;}#live-feed-img,#liveFeed{width:100%;height:100%;object-fit:contain;display:block;}.tactical-overlay{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle at center,transparent 65%,rgba(10,15,26,0.4) 100%);border:1px solid rgba(62,230,255,0.12);}.feed-source-note{font-size:0.7rem;color:var(--dim);margin-top:6px;text-align:left;}.feed-offline-box{display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--gray);padding:30px;text-align:center;}.live-right-rail{display:flex;flex-direction:column;gap:14px;}.switch-wrap{display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--panel);border:1px solid var(--border);border-radius:5px;}.switch-title{font-size:0.8rem;font-weight:bold;letter-spacing:1px;}.switch-sub{font-size:0.65rem;color:var(--dim);}.toggle-switch{position:relative;display:inline-block;width:50px;height:26px;flex-shrink:0;}.toggle-switch input{opacity:0;width:0;height:0;}.toggle-slider{position:absolute;cursor:pointer;inset:0;background-color:#1e293b;transition:.3s;border-radius:26px;border:1px solid var(--border);}.toggle-slider:before{position:absolute;content:"";height:18px;width:18px;left:3px;bottom:3px;background-color:#94a3b8;transition:.3s;border-radius:50%;}input:checked + .toggle-slider{background-color:var(--red);border-color:var(--red);}input:checked + .toggle-slider:before{transform:translateX(24px);background-color:#fff;}.threat-counter-box{background:var(--panel);border:1px solid var(--border);padding:16px;border-radius:5px;text-align:center;border-top:3px solid var(--red);}.threat-count-big{font-size:2.9rem;font-weight:900;color:var(--red);line-height:1;margin:4px 0;text-shadow:0 0 12px rgba(255,51,85,0.3);}.per-class-list{display:flex;flex-direction:column;gap:9px;}.class-bar-row{display:flex;flex-direction:column;gap:3px;}.class-bar-meta{display:flex;justify-content:space-between;font-size:0.7rem;color:var(--gray);}.class-bar-track{height:7px;background:#182134;border-radius:2px;overflow:hidden;border:1px solid var(--border);}.class-bar-fill{height:100%;background:var(--cyan);width:0%;transition:width .4s;}.class-bar-fill.threat{background:var(--red);}.alert-feed-carousel{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 10px 2px;min-height:180px;}.alert-card{background:rgba(24,33,52,0.95);border:1px solid rgba(255,51,85,0.45);border-radius:5px;width:240px;flex-shrink:0;padding:10px;display:flex;flex-direction:column;gap:7px;cursor:pointer;transition:.2s;position:relative;}.alert-card:hover{border-color:var(--red);transform:translateY(-2px);box-shadow:0 4px 12px rgba(255,51,85,0.25);}.alert-card-header{display:flex;justify-content:space-between;align-items:center;font-size:0.65rem;}.alert-card-time{color:var(--red);font-weight:bold;}.alert-card-badge{background:rgba(255,51,85,0.18);color:var(--red);padding:2px 5px;border-radius:3px;font-size:0.6rem;font-weight:bold;}.alert-card-title{font-size:0.82rem;font-weight:bold;color:#fff;overflow:hidden;text-overflow:ellipsis;}.alert-card-conf{height:4px;background:#182134;border-radius:2px;overflow:hidden;}.alert-card-conf-fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--red));}.alert-card-thumb{width:100%;height:130px;object-fit:cover;border-radius:3px;border:1px solid var(--border);background:#000;}.btn-dismiss{background:transparent;border:1px solid var(--border);color:var(--gray);font-size:0.62rem;padding:3px 6px;border-radius:3px;cursor:pointer;font-family:inherit;font-weight:bold;width:100%;text-align:center;}.btn-dismiss:hover{border-color:var(--red);color:var(--red);background:rgba(255,51,85,0.1);}.upload-container{max-width:920px;margin:0 auto;}.dropzone-box{border:2px dashed var(--border);background:var(--panel);border-radius:6px;padding:44px 24px;text-align:center;cursor:pointer;transition:.2s;}.dropzone-box:hover,.dropzone-box.dragover{border-color:var(--cyan);background:rgba(62,230,255,0.04);}.dropzone-title{font-size:1.1rem;color:var(--text);margin-bottom:6px;font-weight:bold;}.dropzone-note{font-size:0.72rem;color:var(--gray);margin-top:5px;}.file-selected-chip{margin-top:20px;background:var(--panel2);border:1px solid var(--cyan);padding:10px 16px;border-radius:5px;display:inline-flex;align-items:center;gap:10px;font-size:0.8rem;}.upload-controls{margin-top:20px;display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;}.btn-analyze{background:var(--cyan);color:#040711;font-family:inherit;font-size:0.9rem;font-weight:900;padding:12px 28px;border:none;border-radius:4px;cursor:pointer;letter-spacing:1px;box-shadow:0 0 14px rgba(62,230,255,0.3);transition:.2s;}.btn-analyze:hover{background:#6feaff;transform:translateY(-2px);}.radar-spinner{width:50px;height:50px;border:3px solid var(--border);border-top:3px solid var(--cyan);border-radius:50%;margin:0 auto 16px auto;animation:spin 1s linear infinite;}@keyframes spin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}.progress-bar-wrap{width:100%;max-width:480px;height:8px;background:#182134;border-radius:4px;overflow:hidden;margin:14px auto;border:1px solid var(--border);}.progress-bar-fill{height:100%;background:var(--cyan);width:0%;transition:width 0.2s;}.progress-bar-fill.indeterminate{width:100%!important;background:linear-gradient(90deg,var(--panel2) 0%,var(--cyan) 50%,var(--panel2) 100%);background-size:200% 100%;animation:indeterminateMove 1.5s infinite linear;}@keyframes indeterminateMove{0%{background-position:200% 0;}100%{background-position:-200% 0;}}.verdict-header-banner{padding:16px 20px;border-radius:5px;display:flex;align-items:center;justify-content:space-between;border:1px solid transparent;margin-bottom:16px;}.verdict-threat{background:rgba(255,51,85,0.12);border-color:var(--red);color:var(--red);}.verdict-clear{background:rgba(34,255,136,0.12);border-color:var(--green);color:var(--green);}.verdict-text{font-size:1.3rem;font-weight:900;letter-spacing:1.2px;}.amber-note-banner{background:rgba(255,170,0,0.12);border:1px solid var(--amber);color:var(--amber);padding:10px 14px;border-radius:4px;font-size:0.75rem;display:flex;align-items:center;gap:8px;margin-bottom:16px;}.stat-tiles-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px;}.stat-tile{background:var(--panel);border:1px solid var(--border);padding:12px 10px;border-radius:4px;text-align:center;}.stat-tile-label{font-size:0.62rem;color:var(--gray);text-transform:uppercase;margin-bottom:4px;}.stat-tile-val{font-size:1.2rem;font-weight:bold;color:var(--cyan);font-family:inherit;}.timeline-container{display:flex;flex-direction:column;gap:9px;margin-top:10px;}.timeline-row{background:var(--panel2);border:1px solid var(--border);border-left:4px solid var(--red);border-radius:4px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;transition:.2s;}.timeline-row:hover{border-color:var(--red);background:rgba(255,51,85,0.08);transform:translateX(3px);}.timeline-time-badge{font-size:0.78rem;font-weight:bold;color:var(--red);}.timeline-class-info{font-size:0.72rem;color:var(--text);}.timeline-thumb{width:140px;height:80px;object-fit:cover;border-radius:3px;border:1px solid var(--border);background:#000;flex-shrink:0;}.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px;}.analytics-full-card{grid-column:span 2;}.hour-chart-container{display:flex;align-items:flex-end;gap:4px;height:140px;padding-top:16px;border-bottom:1px solid var(--border);margin-bottom:6px;}.hour-col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;position:relative;}.hour-bar{width:100%;background:var(--cyan);border-radius:2px 2px 0 0;min-height:2px;transition:height 0.3s;}.hour-bar.has-data{background:var(--green);box-shadow:0 0 6px rgba(34,255,136,0.3);}.hour-label{font-size:0.58rem;color:var(--dim);margin-top:4px;}.hour-tooltip{position:absolute;top:-20px;background:#000;color:var(--green);font-size:0.6rem;padding:2px 4px;border-radius:3px;border:1px solid var(--border);opacity:0;pointer-events:none;white-space:nowrap;}.hour-col:hover .hour-tooltip{opacity:1;}.conf-dist-list{display:flex;flex-direction:column;gap:7px;}.conf-dist-row{display:flex;align-items:center;gap:10px;font-size:0.72rem;}.conf-dist-label{width:65px;color:var(--gray);}.conf-dist-track{flex:1;height:10px;background:#182134;border-radius:2px;overflow:hidden;border:1px solid var(--border);}.conf-dist-fill{height:100%;background:var(--amber);width:0%;transition:width 0.3s;}.conf-dist-count{width:36px;text-align:right;font-weight:bold;color:var(--text);}.analytics-footer-note{text-align:center;font-size:0.65rem;color:var(--dim);margin-top:14px;}.empty-state{padding:40px 20px;text-align:center;color:var(--gray);display:flex;flex-direction:column;align-items:center;gap:12px;}.empty-state-text{font-size:0.85rem;max-width:380px;line-height:1.4;}.btn-cta{background:rgba(62,230,255,0.12);border:1px solid var(--cyan);color:var(--cyan);padding:8px 16px;border-radius:4px;font-family:inherit;font-size:0.78rem;font-weight:bold;cursor:pointer;transition:.2s;}.btn-cta:hover{background:var(--cyan);color:#040711;}.modal-overlay{position:fixed;inset:0;background:rgba(4,7,17,0.88);backdrop-filter:blur(4px);z-index:1000;display:none;align-items:center;justify-content:center;padding:18px;}.modal-card{background:var(--panel);border:2px solid var(--red);border-radius:6px;max-width:780px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 0 25px rgba(255,51,85,0.35);display:flex;flex-direction:column;}.modal-header{padding:14px 18px;background:rgba(255,51,85,0.1);border-bottom:1px solid rgba(255,51,85,0.3);display:flex;justify-content:space-between;align-items:center;}.modal-title{color:var(--red);font-weight:bold;font-size:0.95rem;}.modal-close-btn{background:transparent;border:1px solid var(--border);color:var(--gray);font-size:1.1rem;width:28px;height:28px;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;}.modal-close-btn:hover{border-color:var(--red);color:var(--red);}.modal-body{padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:16px;}.modal-img{width:100%;max-height:340px;object-fit:contain;background:#000;border:1px solid var(--border);border-radius:4px;}.modal-meta-table{width:100%;border-collapse:collapse;font-size:0.75rem;}.modal-meta-table td{padding:7px 8px;border-bottom:1px solid rgba(31,43,63,0.5);}.modal-meta-label{color:var(--dim);font-weight:bold;width:120px;text-transform:uppercase;}.toast-shelf{position:fixed;bottom:20px;right:20px;z-index:2000;display:flex;flex-direction:column;gap:8px;}.toast-msg{background:var(--panel2);border:1px solid var(--border);border-left:4px solid var(--cyan);color:var(--text);padding:10px 16px;border-radius:4px;font-size:0.78rem;box-shadow:0 4px 14px rgba(0,0,0,0.5);max-width:340px;}.toast-msg.error{border-left-color:var(--red);color:#ff99aa;}@media (max-width:1024px){.dash-kpis{grid-template-columns:repeat(2,1fr);}.quick-actions-row{grid-template-columns:1fr;}.live-grid{grid-template-columns:1fr;}.analytics-grid{grid-template-columns:1fr;}.analytics-full-card{grid-column:span 1;}.stat-tiles-row{grid-template-columns:repeat(3,1fr);}.modal-body{grid-template-columns:1fr;}}</style></head><body><div class="toast-shelf" id="toast-shelf"></div><div class="modal-overlay" id="snapshot-modal" onclick="if(event.target===this) closeModal();"><div class="modal-card corner-frame"><div class="modal-header"><span class="modal-title" id="modal-threat-title">ALERT INSPECTION</span><button class="modal-close-btn" onclick="closeModal()" title="Close (Esc)" aria-label="Close">✕</button></div><div class="modal-body"><div><img id="modal-img" class="modal-img" src="" alt="Event Snapshot"><div style="font-size: 0.6rem; color: var(--dim); text-align: center; margin-top: 4px;">SYSTEM CAPTURE · 240×240 HIGH ACCURACY CROP</div></div><div><table class="modal-meta-table"><tr><td class="modal-meta-label">Event ID</td><td class="modal-meta-val" id="modal-evt-id">—</td></tr><tr><td class="modal-meta-label">Timestamp (UTC)</td><td class="modal-meta-val" id="modal-evt-utc">—</td></tr><tr><td class="modal-meta-label">Local Time</td><td class="modal-meta-val" id="modal-evt-local">—</td></tr><tr><td class="modal-meta-label">Classification</td><td class="modal-meta-val" id="modal-evt-class" style="color:var(--red); font-weight:bold;">—</td></tr><tr><td class="modal-meta-label">Confidence</td><td class="modal-meta-val" id="modal-evt-conf">—</td></tr><tr><td class="modal-meta-label">Threat Level</td><td class="modal-meta-val" id="modal-evt-level">—</td></tr><tr><td class="modal-meta-label">Subject ID</td><td class="modal-meta-val" id="modal-evt-subject">—</td></tr><tr><td class="modal-meta-label">Bounding Box</td><td class="modal-meta-val" id="modal-evt-bbox">—</td></tr><tr><td class="modal-meta-label">Detection Source</td><td class="modal-meta-val" id="modal-evt-source">Temporal Pipeline</td></tr></table></div></div></div></div><div class="app-shell"><aside class="sidebar" id="app-sidebar"><div class="sidebar-brand"><div class="brand-content"><div class="brand-icon"><svg width="24" height="24" viewBox="0 0 32 32" fill="none"><rect x="2" y="2" width="28" height="28" rx="6" stroke="#22ff88" stroke-width="2" fill="rgba(34,255,136,0.12)"/><path d="M10 8V24M22 8V24M10 16H22" stroke="#22ff88" stroke-width="2.5" stroke-linecap="round"/></svg></div><div class="brand-info"><span class="brand-title">HADS</span><span class="brand-subtitle">HOSTILE ACTIVITY DETECTION // ZETA</span></div></div><button class="collapse-toggle" id="sidebar-toggle" onclick="toggleSidebar()" title="Toggle Sidebar"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button></div><nav class="sidebar-nav"><button class="nav-link active" data-tab="dashboard" onclick="switchTab('dashboard')"><div class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div><span class="nav-label">Dashboard</span></button><button class="nav-link" data-tab="live" onclick="switchTab('live')"><div class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></div><span class="nav-label">Live Detection</span></button><button class="nav-link" data-tab="upload" onclick="switchTab('upload')"><div class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div><span class="nav-label">Video Upload</span></button><button class="nav-link" data-tab="analytics" onclick="switchTab('analytics')"><div class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div><span class="nav-label">Analytics</span></button></nav><div class="sidebar-footer"><div class="system-live-badge"><span class="pulse-dot"></span><span>SYSTEM ONLINE</span></div><div style="color:var(--dim); font-size:0.65rem;">UPTIME: <span id="sidebar-uptime">0m 0s</span></div></div></aside><div class="main-workspace"><header class="top-header"><div class="header-title-box"><span class="page-header-title" id="page-header-title">DASHBOARD // OVERVIEW</span><span class="page-header-sub" id="page-header-sub">REALTIME SURVEILLANCE & THREAT INGESTION</span></div><div class="header-right"><div class="pill pill-mock" id="header-mock-pill" style="display:none;"><span class="pulse-dot amber"></span>
+MOCK MODE — simulated alerts
+</div><div style="display:flex; align-items:center; gap:8px; background:var(--panel2); border:1px solid var(--border); padding:3px 10px; border-radius:4px;" title="Dynamic Operator Sensitivity Threshold"><span style="font-size:0.65rem; color:var(--cyan); font-weight:bold;">SENSITIVITY:</span><input type="range" id="sensitivity-slider" min="0.20" max="0.80" step="0.05" value="0.35" onchange="updateSensitivity(this.value)" oninput="const v=$('sensitivity-val'); if(v) v.textContent=Math.round(this.value*100)+'%';" style="width:70px; accent-color:var(--cyan); cursor:pointer;"><span id="sensitivity-val" style="font-size:0.68rem; color:var(--text); font-weight:bold;">35%</span></div><div class="utc-clock-display" id="utc-clock">00:00:00 UTC</div><a href="/api/download/documentation" download="HADS_Project_Documentation.pdf" class="btn-cta" style="padding: 4px 10px; font-size: 0.72rem; text-decoration:none; border-color:var(--cyan); color:var(--cyan); display:inline-flex; align-items:center; gap:5px;" title="Download Full Project Documentation PDF">📄 Docs PDF</a><div class="pill pill-status" id="header-status-pill"><span class="pulse-dot" id="header-status-dot"></span><span id="header-status-text">ONLINE</span></div></div></header><div class="content-scroll"><section class="tab-page active" id="page-dashboard"><div class="dash-hero corner-frame"><div><div class="dash-greeting" id="dash-greeting">GOOD EVENING, OPERATOR</div><div class="dash-subline">TACTICAL POSTURE ANALYSIS ENGINE ACTIVE · ALL SENSOR FEEDS SECURED</div></div><div><span style="font-size: 0.7rem; color: var(--green); font-weight: bold; background: rgba(34,255,136,0.1); padding: 4px 8px; border-radius: 3px; border: 1px solid rgba(34,255,136,0.3);">PRIVACY COMPLIANT · SKELETON RECOGNITION</span></div></div><div class="dash-kpis"><div class="kpi-card corner-frame"><div class="kpi-label">Total Detections</div><div class="kpi-value" id="kpi-total-detections">0</div><div class="kpi-hint">Aggregated threat occurrences</div></div><div class="kpi-card corner-frame"><div class="kpi-label">Session Detections</div><div class="kpi-value" id="kpi-today-detections">0</div><div class="kpi-hint">Recorded this operational session</div></div><div class="kpi-card corner-frame"><div class="kpi-label">Threats Detected</div><div class="kpi-value" id="kpi-events-logged">0</div><div class="kpi-hint">Validated threat events logged</div></div><div class="kpi-card corner-frame"><div class="kpi-label">Most Frequent</div><div class="kpi-value dim" id="kpi-most-frequent">—</div><div class="kpi-hint">Dominant hostile posture pattern</div></div></div><div class="quick-actions-row"><button class="btn-action-hero" onclick="switchTab('live')"><div><div style="color: var(--cyan); margin-bottom: 2px;">SENSOR FEED</div><div style="font-size: 0.95rem;">Start Live Detection</div></div><span style="font-size:1.2rem;">→</span></button><button class="btn-action-hero" onclick="switchTab('upload')"><div><div style="color: var(--cyan); margin-bottom: 2px;">HEADLESS BATCH</div><div style="font-size: 0.95rem;">Upload & Analyze Video</div></div><span style="font-size:1.2rem;">→</span></button><button class="btn-action-hero" onclick="switchTab('analytics')"><div><div style="color: var(--cyan); margin-bottom: 2px;">TELEMETRY</div><div style="font-size: 0.95rem;">View Analytics</div></div><span style="font-size:1.2rem;">→</span></button></div><div class="card corner-frame"><div class="card-header"><span class="card-title">Recent Alerts (Last 5 Events)</span><span style="font-size: 0.65rem; color: var(--dim);">REALTIME EVENT LOG</span></div><div id="dash-recent-alerts-wrap"><div class="empty-state" id="dash-alerts-empty"><div class="empty-state-text">No events yet — run a detection to see data.</div></div><table class="recent-alerts-table" id="dash-alerts-table" style="display:none;"><thead><tr><th>Timestamp</th><th>Class</th><th>Level</th><th>Confidence</th><th>Subject ID</th><th>Source</th></tr></thead><tbody id="dash-alerts-tbody"></tbody></table></div></div></section><section class="tab-page" id="page-live"><div class="card corner-frame" style="padding: 10px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;"><div style="display: flex; align-items: center; gap: 8px;"><span style="font-size: 0.72rem; color: var(--cyan); font-weight: bold;">INPUT SOURCE:</span><button class="btn-cta" id="btn-source-webcam" onclick="switchInputSource('0')" style="padding: 5px 12px; font-size: 0.75rem;">◉ Connect Laptop Webcam</button><button class="btn-cta" id="btn-source-demo-brawl" onclick="switchInputSource('demo_assets/test_brawl.mp4')" style="padding: 5px 12px; font-size: 0.75rem; border-color: var(--cyan); color: var(--cyan);">▶ Demo Brawl CCTV</button><button class="btn-cta" id="btn-source-disconnect" onclick="disconnectSource()" style="padding: 5px 12px; font-size: 0.75rem; border-color: var(--red); color: var(--red);">■ Turn Off Camera</button></div><div style="display: flex; align-items: center; gap: 8px; flex: 1; max-width: 520px;"><input type="text" id="cctv-url-input" placeholder="Enter CCTV RTSP / Stream URL / Clip Path..." style="flex: 1; background: var(--panel2); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 4px; font-family: inherit; font-size: 0.75rem;"><button class="btn-cta" id="btn-source-cctv" onclick="switchInputSource($('cctv-url-input').value)" style="padding: 5px 14px; font-size: 0.75rem; white-space: nowrap;">Connect Stream</button></div></div><div class="live-grid"><div class="video-box-wrap corner-frame"><div class="video-header-bar"><div style="display: flex; align-items: center; gap: 6px;"><span class="pulse-dot"></span><span style="color: var(--text); font-weight: bold;">LIVE SENSOR FEED // CAM-01</span></div><div style="display: flex; gap: 12px;"><span>FEED FPS: <strong id="live-fps" style="color:var(--cyan)">0.0</strong></span><span>TRACKED: <strong id="live-tracked" style="color:var(--text)">0</strong></span></div></div><div class="video-frame-container"><img id="live-feed-img" src="/video_feed" alt="Live detection feed" onerror="handleFeedError()" onload="handleFeedLoad()"><div class="feed-offline-box" id="feedOffline"><div style="font-size: 0.9rem; color: var(--red); font-weight: bold;">FEED OFFLINE — uvicorn running?</div><div style="font-size: 0.72rem;">Unable to display MJPEG multipart stream from /video_feed</div><button class="btn-cta" id="retry-feed-btn" onclick="retryFeed()">RETRY</button></div><div class="tactical-overlay"></div></div><div class="feed-source-note">Server-side capture — source: webcam (or the clip being played)</div></div><div class="live-right-rail"><div class="switch-wrap corner-frame"><div><div class="switch-title">PRIVACY MODE</div><div class="switch-sub" id="privacy-status-text">OFF — Normal Feed</div></div><label class="toggle-switch"><input type="checkbox" id="privacy-toggle" onchange="handlePrivacyToggle(this.checked)"><span class="toggle-slider"></span></label></div><div class="threat-counter-box corner-frame"><div class="card-title" style="justify-content: center; color: var(--red);">THREAT COUNTER</div><div class="threat-count-big" id="live-threat-count">00</div><div style="font-size: 0.65rem; color: var(--dim);">TOTAL DETECTIONS LOGGED</div></div><div class="card corner-frame"><div class="card-header"><span class="card-title">Per-Class Detections</span></div><div class="per-class-list" id="live-per-class-list"></div></div></div></div><div class="card corner-frame"><div class="card-header"><span class="card-title">Realtime Alert Feed (Push Alerts)</span><span style="font-size: 0.65rem; color: var(--dim);">CLICK SNAPSHOT FOR FULL INSPECTION</span></div><div class="alert-feed-carousel" id="live-alert-carousel"><div class="empty-state" id="live-feed-empty" style="padding: 20px 0; width: 100%;"><div class="empty-state-text">Awaiting real-time alerts from WebSocket stream...</div></div></div></div></section><section class="tab-page" id="page-upload"><div class="upload-container"><div id="upload-dropzone-view"><div class="dropzone-box corner-frame" id="dropzone" onclick="$('video-file-input').click()"><input type="file" id="video-file-input" accept=".mp4,.mov,.avi,.mkv,.webm" style="display:none;" onchange="handleFileSelect(this.files[0])"><div style="font-size: 2rem; color: var(--cyan); margin-bottom: 8px;">⇪</div><div class="dropzone-title">DRAG & DROP VIDEO CLIP HERE</div><div style="font-size: 0.82rem; color: var(--gray);">or click to browse local files</div><div class="dropzone-note">Supported formats: .mp4, .mov, .avi, .mkv, .webm (Max 200 MB)</div></div><div id="file-chosen-box" style="display:none; text-align: center;"><div class="file-selected-chip"><span style="color:var(--cyan); font-weight:bold;">▶</span><span id="chosen-file-name" style="font-weight:bold; color:var(--text);">clip.mp4</span><span id="chosen-file-size" style="color:var(--gray);">(0.0 MB)</span></div><div class="upload-controls"><label style="font-size: 0.75rem; color: var(--gray); display: flex; align-items: center; gap: 6px;"><span>Max Frames:</span><input type="number" id="upload-max-frames" value="150" min="10" max="3000" style="background:var(--panel2); border:1px solid var(--border); color:var(--text); padding:4px 6px; width:65px; border-radius:3px; font-family:inherit;"></label><label style="font-size: 0.75rem; color: var(--gray); display: flex; align-items: center; gap: 6px;"><span>Engine Mode:</span><select id="upload-stride" style="background:var(--panel2); border:1px solid var(--border); color:var(--text); padding:4px 6px; border-radius:3px; font-family:inherit;"><option value="3" selected>Production (Fast · 15s)</option><option value="2">Balanced (2x Stride)</option><option value="1">Deep Analysis (1x)</option></select></label><label style="font-size: 0.75rem; color: var(--gray); display: flex; align-items: center; gap: 6px; cursor: pointer;"><input type="checkbox" id="upload-privacy-toggle"><span>Privacy Mode (Skeletons Only)</span></label><button class="btn-analyze" id="btn-start-analyze" onclick="startVideoUpload()">ANALYZE VIDEO</button></div></div></div><div class="card corner-frame" id="upload-processing-view" style="display:none; text-align:center; padding:36px;"><div class="radar-spinner"></div><div style="font-size: 1.1rem; font-weight: bold; color: var(--cyan); margin-bottom: 6px;" id="upload-progress-title">Uploading Video...</div><div class="progress-bar-wrap"><div class="progress-bar-fill" id="upload-progress-bar"></div></div><div style="font-size: 0.78rem; color: var(--gray); line-height: 1.5;" id="upload-progress-sub">
+Processing on CPU — ~1 s per frame. Do not close the tab.
+</div></div><div id="upload-results-view" style="display:none;"><div class="verdict-header-banner corner-frame" id="upload-verdict-banner"><div class="verdict-text" id="upload-verdict-title">THREATS FOUND: 0</div><button class="btn-cta" onclick="resetUploadView()">ANALYZE ANOTHER VIDEO</button></div><div class="amber-note-banner" id="upload-mock-banner" style="display:none;"><span id="upload-mock-text">MOCK MODE — pipeline-simulated alerts, not real detections.</span></div><div class="stat-tiles-row"><div class="stat-tile"><div class="stat-tile-label">Clip Duration</div><div class="stat-tile-val" id="res-duration">0.0s</div></div><div class="stat-tile"><div class="stat-tile-label">Frames Analyzed</div><div class="stat-tile-val" id="res-frames">0</div></div><div class="stat-tile"><div class="stat-tile-label">Max Score</div><div class="stat-tile-val" id="res-score">0.00</div></div><div class="stat-tile"><div class="stat-tile-label">Subjects Tracked</div><div class="stat-tile-val" id="res-subjects">0</div></div><div class="stat-tile"><div class="stat-tile-label">Wall Time</div><div class="stat-tile-val" id="res-walltime">0.0s</div></div></div><div class="card corner-frame"><div class="card-header"><span class="card-title">Per-Class Breakdown</span></div><div class="per-class-list" id="upload-per-class-list"></div></div><div class="card corner-frame"><div class="card-header"><span class="card-title">Event Timeline</span><span style="font-size: 0.65rem; color: var(--dim);" id="res-timeline-note">SORTED BY TIME SECONDS</span></div><div class="timeline-container" id="upload-timeline-list"></div></div></div></div></section><section class="tab-page" id="page-analytics"><div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;"><div style="font-size: 0.75rem; color: var(--dim);">Session-local analytics · resets when backend restarts</div><div style="display:flex; align-items:center; gap:8px;"><a href="/api/export/csv" download="hads_incident_audit.csv" class="btn-cta" style="padding: 4px 12px; font-size: 0.72rem; text-decoration:none; border-color:var(--green); color:var(--green); display:inline-flex; align-items:center; gap:6px;">⬇ Export Audit Log (CSV)</a><button class="btn-cta" id="analytics-refresh-btn" onclick="renderAnalyticsPage()" style="padding: 4px 12px; font-size: 0.72rem;">Refresh</button></div></div><div class="card corner-frame" id="analytics-empty-panel" style="display:none;"><div class="empty-state"><div style="font-size: 2.5rem; color: var(--dim); margin-bottom: 4px;">◈</div><div style="font-size: 1.1rem; font-weight: bold; color: var(--text);">No alerts recorded yet</div><div class="empty-state-text">
+No hostile alerts recorded yet in this session. Start live camera detection or analyze a video clip to populate telemetry charts.
+</div><div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; justify-content:center;"><button class="btn-cta" onclick="switchTab('live')">◉ Start Live Camera →</button><button class="btn-cta" onclick="switchTab('upload')">▶ Upload & Analyze Video →</button></div></div></div><div id="analytics-content-view"><div class="analytics-grid"><div class="card corner-frame"><div class="card-header"><span class="card-title">Actions Frequency</span><span style="font-size: 0.65rem; color: var(--dim);">CANONICAL CLASSES</span></div><div class="per-class-list" id="analytics-action-bars"></div></div><div class="card corner-frame"><div class="card-header"><span class="card-title">Confidence Distribution</span><span style="font-size: 0.65rem; color: var(--dim);">HISTOGRAM BINS</span></div><div class="conf-dist-list" id="analytics-conf-bins"></div></div><div class="card corner-frame analytics-full-card"><div class="card-header"><span class="card-title">Threats by Hour of Day (24h)</span><span style="font-size: 0.65rem; color: var(--dim);">EVENT TIMESTAMPS BUCKETED BY HOUR</span></div><div class="hour-chart-container" id="analytics-hour-chart"></div></div><div class="card corner-frame analytics-full-card"><div class="card-header"><span class="card-title">Recent Events (Last 10)</span><span style="font-size: 0.65rem; color: var(--dim);">HISTORICAL SESSION LOG</span></div><table class="recent-alerts-table" style="width: 100%;"><thead><tr><th>Timestamp</th><th>Class</th><th>Threat Level</th><th>Confidence</th><th>Subject ID</th><th>Source</th><th>Inspect</th></tr></thead><tbody id="analytics-events-tbody"></tbody></table></div></div><div class="analytics-footer-note">
+Session-local analytics · resets when backend restarts
+</div></div></section></div></div></div>
+<script>
+const $ = id => (id === 'liveFeed' || id === 'live-feed-img') ? (document.getElementById('live-feed-img') || document.getElementById('liveFeed')) : document.getElementById(id);
+const $$ = sel => document.querySelectorAll(sel);
+const CANONICAL_CLASSES = ["Aggresive person", "Punching", "kicking", "Weapon", "normal"];
+let appState = {
+activeTab: "dashboard",
+privacyEnabled: false,
+demoMode: "live",
+threatsTotal: 0,
+eventsLogged: 0,
+perClassCounts: {},
+lastEvents: [],
+selectedFile: null
+};
+let wsConnection = null;
+let analyticsPollTimer = null;
+function normalizeClass(name) {
+if (!name) return "Aggresive person";
+const lower = String(name).toLowerCase().replace(/_/g, ' ').trim();
+if (lower.includes("punch")) return "Punching";
+if (lower.includes("kick")) return "kicking";
+if (lower.includes("weapon") || lower.includes("gun") || lower.includes("knife")) return "Weapon";
+if (lower.includes("normal") || lower.includes("standing")) return "normal";
+if (lower.includes("aggres") || lower.includes("hostile")) return "Aggresive person";
+return "Aggresive person";
+}
+function formatNumber(num) {
+if (num === null || num === undefined || isNaN(num)) return "0";
+return Number(num).toLocaleString('en-IN');
+}
+function formatLocalTime(isoString) {
+try {
+const d = new Date(isoString);
+if (isNaN(d.getTime())) return isoString;
+const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+const isIST = tz.includes("Kolkata") || tz.includes("Calcutta") || tz.includes("IST");
+const timeStr = d.toLocaleTimeString('en-IN', { hour12: false });
+return isIST ? `${timeStr} IST` : timeStr;
+} catch (_) { return isoString; }
+}
+function formatUptime(seconds) {
+if (!seconds || isNaN(seconds)) return "0m 0s";
+const s = Math.floor(seconds);
+const m = Math.floor(s / 60);
+const sec = s % 60;
+return `${m}m ${sec}s`;
+}
+function showToast(message, isError = false) {
+const shelf = $('toast-shelf');
+if (!shelf) return;
+const toast = document.createElement('div');
+toast.className = 'toast-msg' + (isError ? ' error' : '');
+toast.textContent = message;
+shelf.appendChild(toast);
+setTimeout(() => {
+toast.style.opacity = '0';
+toast.style.transition = 'opacity 0.3s';
+setTimeout(() => toast.remove(), 300);
+}, 4000);
+}
+function updateClockAndGreeting() {
+const now = new Date();
+const h = String(now.getUTCHours()).padStart(2, '0');
+const m = String(now.getUTCMinutes()).padStart(2, '0');
+const s = String(now.getUTCSeconds()).padStart(2, '0');
+const clockEl = $('utc-clock');
+if (clockEl) clockEl.textContent = `${h}:${m}:${s} UTC`;
+const lh = now.getHours();
+let greet = "GOOD EVENING";
+if (lh >= 5 && lh < 12) greet = "GOOD MORNING";
+else if (lh >= 12 && lh < 17) greet = "GOOD AFTERNOON";
+else if (lh >= 17 && lh < 21) greet = "GOOD EVENING";
+else greet = "GOOD NIGHT";
+const greetEl = $('dash-greeting');
+if (greetEl) greetEl.textContent = `${greet}, OPERATOR`;
+}
+setInterval(updateClockAndGreeting, 1000);
+updateClockAndGreeting();
+function toggleSidebar() {
+const sb = $('app-sidebar');
+if (sb) sb.classList.toggle('collapsed');
+}
+const TAB_TITLES = {
+dashboard: { title: "DASHBOARD // OVERVIEW", sub: "REALTIME SURVEILLANCE & THREAT INGESTION" },
+live: { title: "LIVE DETECTION // SENSOR STREAM", sub: "MJPEG SURVEILLANCE & POSE CLASSIFICATION" },
+upload: { title: "VIDEO UPLOAD // HEADLESS INFERENCE", sub: "BATCH PROCESSING & EVENT TIMELINE" },
+analytics: { title: "ANALYTICS // SESSION TELEMETRY", sub: "HISTORICAL FREQUENCY & TIME DISTRIBUTION" }
+};
+function switchTab(tabId) {
+appState.activeTab = tabId;
+$$('.nav-link').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tabId));
+$$('.tab-page').forEach(p => p.classList.toggle('active', p.id === `page-${tabId}`));
+const info = TAB_TITLES[tabId] || TAB_TITLES.dashboard;
+const titleEl = $('page-header-title');
+const subEl = $('page-header-sub');
+if (titleEl) titleEl.textContent = info.title;
+if (subEl) subEl.textContent = info.sub;
+if (analyticsPollTimer) {
+clearInterval(analyticsPollTimer);
+analyticsPollTimer = null;
+}
+if (tabId === 'analytics') {
+renderAnalyticsPage();
+analyticsPollTimer = setInterval(renderAnalyticsPage, 5000);
+} else if (tabId === 'dashboard') {
+fetchEvents();
+}
+}
+/* Live Feed Handlers */
+function handleFeedError() {
+const feed = $('live-feed-img') || $('liveFeed');
+const offline = $('feedOffline');
+if (feed) feed.style.display = 'none';
+if (offline) offline.style.display = 'flex';
+}
+function handleFeedLoad() {
+const feed = $('live-feed-img') || $('liveFeed');
+const offline = $('feedOffline');
+if (offline) offline.style.display = 'none';
+if (feed) feed.style.display = 'block';
+}
+function retryFeed() {
+const feed = $('live-feed-img') || $('liveFeed');
+const offline = $('feedOffline');
+if (offline) offline.style.display = 'none';
+if (feed) {
+feed.style.display = 'block';
+feed.src = '/video_feed?t=' + Date.now();
+}
+}
+async function switchInputSource(sourceVal) {
+if (!sourceVal || !String(sourceVal).trim()) {
+showToast("Please enter a valid stream URL or '0' for webcam.", true);
+return;
+}
+try {
+showToast(`Switching source to: ${sourceVal}...`);
+const res = await fetch('/api/source', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ source: String(sourceVal).trim() })
+});
+const data = await res.json();
+if (data.ok) {
+showToast(`Connected to source: ${data.source}`);
+setTimeout(retryFeed, 500);
+} else {
+showToast("Failed to switch source.", true);
+}
+} catch (err) {
+showToast(`Error switching source: ${err.message}`, true);
+}
+}
+async function disconnectSource() {
+try {
+showToast("Turning off camera...");
+const res = await fetch('/api/disconnect', { method: 'POST' });
+const data = await res.json();
+showToast("Camera turned OFF. Standby mode active.");
+setTimeout(retryFeed, 300);
+} catch (err) {
+showToast(`Error turning off camera: ${err.message}`, true);
+}
+}
+async function updateSensitivity(val) {
+try {
+const num = parseFloat(val);
+const label = $('sensitivity-val');
+if (label) label.textContent = Math.round(num * 100) + '%';
+const res = await fetch('/api/threshold', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ threshold: num })
+});
+const data = await res.json();
+if (data.ok) {
+showToast(`Sensitivity set to: ${(data.threshold * 100).toFixed(0)}%`);
+}
+} catch (err) {
+showToast(`Failed to update sensitivity: ${err.message}`, true);
+}
+}
+function openModal(alertObj) {
+const modal = $('snapshot-modal');
+if (!modal) return;
+const norm = normalizeClass(alertObj.primary_class || (alertObj.classifications && alertObj.classifications[0]?.type));
+const conf = alertObj.confidence !== undefined && alertObj.confidence !== null
+? (alertObj.confidence * 100).toFixed(1) + '%'
+: (alertObj.classifications && alertObj.classifications[0]?.confidence
+? (alertObj.classifications[0].confidence * 100).toFixed(1) + '%' : '—');
+$('modal-threat-title').textContent = `INSPECT ALERT // ${norm.toUpperCase()}`;
+$('modal-evt-id').textContent = alertObj.event_id || 'evt_manual';
+$('modal-evt-utc').textContent = alertObj.timestamp || new Date().toISOString();
+$('modal-evt-local').textContent = formatLocalTime(alertObj.timestamp || new Date().toISOString());
+$('modal-evt-class').textContent = norm;
+$('modal-evt-conf').textContent = conf;
+$('modal-evt-level').textContent = alertObj.threat_level || 'CRITICAL';
+$('modal-evt-subject').textContent = `#${alertObj.subject_id !== undefined ? alertObj.subject_id : '—'}`;
+const bbox = alertObj.bounding_box;
+$('modal-evt-bbox').textContent = bbox
+? `x:${Math.round(bbox.x)} y:${Math.round(bbox.y)} w:${Math.round(bbox.w)} h:${Math.round(bbox.h)}`
+: '—';
+$('modal-evt-source').textContent = alertObj.source || 'Live Pipeline';
+const imgEl = $('modal-img');
+imgEl.src = alertObj.snapshot_base64 ? `data:image/jpeg;base64,${alertObj.snapshot_base64}` : '';
+modal.style.display = 'flex';
+}
+function closeModal() {
+const modal = $('snapshot-modal');
+if (modal) modal.style.display = 'none';
+}
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+async function fetchHealth() {
+try {
+const res = await fetch('/health');
+if (!res.ok) return;
+const data = await res.json();
+appState.demoMode = data.demo_mode;
+const mockPill = $('header-mock-pill');
+if (mockPill) {
+mockPill.style.display = data.demo_mode !== 'live' ? 'inline-flex' : 'none';
+}
+if (data.fps !== undefined) {
+const el = $('live-fps');
+if (el) el.textContent = Number(data.fps).toFixed(1);
+}
+} catch (_) {}
+}
+async function fetchStats() {
+try {
+const res = await fetch('/stats');
+if (!res.ok) throw new Error();
+const data = await res.json();
+const pill = $('header-status-pill');
+const dot = $('header-status-dot');
+const txt = $('header-status-text');
+if (pill) pill.className = 'pill pill-status';
+if (dot) dot.className = 'pulse-dot';
+if (txt) txt.textContent = 'ONLINE';
+appState.threatsTotal = data.threats_total || 0;
+appState.eventsLogged = data.events_logged || 0;
+appState.perClassCounts = data.per_class_counts || {};
+appState.privacyEnabled = data.privacy || false;
+const uptimeEl = $('sidebar-uptime');
+if (uptimeEl) uptimeEl.textContent = formatUptime(data.uptime_s);
+const kpiTotal = $('kpi-total-detections');
+const kpiToday = $('kpi-today-detections');
+const kpiEvents = $('kpi-events-logged');
+if (kpiTotal) kpiTotal.textContent = formatNumber(data.threats_total);
+if (kpiToday) kpiToday.textContent = formatNumber(data.threats_total);
+if (kpiEvents) kpiEvents.textContent = formatNumber(data.events_logged);
+const classCounts = getNormalizedPerClassCounts(data.per_class_counts);
+let maxClass = "—", maxVal = 0;
+for (const [cls, count] of Object.entries(classCounts)) {
+if (count > maxVal) { maxVal = count; maxClass = cls; }
+}
+const kpiFreq = $('kpi-most-frequent');
+if (kpiFreq) kpiFreq.textContent = maxVal > 0 ? maxClass : "—";
+const trackedEl = $('live-tracked');
+if (trackedEl) trackedEl.textContent = data.tracked_subjects || 0;
+const liveThreatEl = $('live-threat-count');
+if (liveThreatEl) liveThreatEl.textContent = String(data.threats_total).padStart(2, '0');
+const toggle = $('privacy-toggle');
+if (toggle && toggle.checked !== data.privacy) {
+toggle.checked = data.privacy;
+updatePrivacyLabel(data.privacy);
+}
+renderPerClassBars('live-per-class-list', classCounts);
+} catch (_) {
+const pill = $('header-status-pill');
+const dot = $('header-status-dot');
+const txt = $('header-status-text');
+if (pill) pill.className = 'pill pill-status offline';
+if (dot) dot.className = 'pulse-dot red';
+if (txt) txt.textContent = 'OFFLINE';
+}
+}
+function getNormalizedPerClassCounts(rawCounts) {
+const counts = {};
+CANONICAL_CLASSES.forEach(c => counts[c] = 0);
+if (!rawCounts) return counts;
+for (const [k, v] of Object.entries(rawCounts)) {
+const norm = normalizeClass(k);
+counts[norm] = (counts[norm] || 0) + Number(v);
+}
+return counts;
+}
+function renderPerClassBars(containerId, countsObj) {
+const container = $(containerId);
+if (!container) return;
+container.innerHTML = '';
+let maxVal = 1;
+CANONICAL_CLASSES.forEach(cls => { if (countsObj[cls] > maxVal) maxVal = countsObj[cls]; });
+CANONICAL_CLASSES.forEach(cls => {
+const count = countsObj[cls] || 0;
+const pct = Math.round((count / maxVal) * 100);
+const isHostile = cls !== 'normal' && cls !== 'Normal';
+const row = document.createElement('div');
+row.className = 'class-bar-row';
+row.innerHTML = `
+<div class="class-bar-meta"><span style="${isHostile ? 'color:var(--text); font-weight:bold;' : 'color:var(--gray);'}">${cls}</span><span>${formatNumber(count)}</span></div><div class="class-bar-track"><div class="class-bar-fill ${isHostile ? 'threat' : ''}" style="width: ${count > 0 ? pct : 0}%;"></div></div>
+`;
+container.appendChild(row);
+});
+}
+function updatePrivacyLabel(enabled) {
+const label = $('privacy-status-text');
+if (label) {
+label.textContent = enabled ? 'ON — Skeletons Only' : 'OFF — Normal Feed';
+label.style.color = enabled ? 'var(--red)' : 'var(--dim)';
+}
+}
+async function handlePrivacyToggle(checked) {
+try {
+updatePrivacyLabel(checked);
+const res = await fetch('/privacy', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ enabled: checked })
+});
+const data = await res.json();
+appState.privacyEnabled = data.privacy;
+updatePrivacyLabel(data.privacy);
+showToast(`Privacy Mode set to: ${data.privacy ? 'ENABLED (Skeletons)' : 'DISABLED'}`);
+} catch (err) {
+showToast(`Failed to update privacy mode: ${err.message}`, true);
+}
+}
+function connectAlertsWebSocket() {
+const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+const url = `${proto}//${window.location.host}/ws/alerts`;
+try {
+wsConnection = new WebSocket(url);
+wsConnection.onmessage = (e) => {
+try { handleIncomingAlert(JSON.parse(e.data)); } catch (_) {}
+};
+wsConnection.onclose = () => setTimeout(connectAlertsWebSocket, 2000);
+wsConnection.onerror = () => wsConnection.close();
+} catch (_) { setTimeout(connectAlertsWebSocket, 2000); }
+}
+function handleIncomingAlert(alert) {
+const header = document.querySelector('.top-header');
+if (header && (alert.threat_level === 'CRITICAL' || alert.threat_level === 'HIGH')) {
+header.style.transition = 'background-color 0.25s ease';
+header.style.backgroundColor = 'rgba(255, 51, 85, 0.22)';
+setTimeout(() => { header.style.backgroundColor = 'var(--panel)'; }, 700);
+}
+const carousel = $('live-alert-carousel');
+const emptyState = $('live-feed-empty');
+if (emptyState) emptyState.style.display = 'none';
+if (!carousel) return;
+const card = document.createElement('div');
+card.className = 'alert-card';
+const cls = normalizeClass(alert.classifications?.[0]?.type || 'Aggressive person');
+const conf = alert.classifications?.[0]?.confidence || 0.95;
+const confPct = Math.round(conf * 100);
+const timeStr = alert.timestamp ? alert.timestamp.split('T')[1].slice(0, 8) : new Date().toTimeString().slice(0, 8);
+card.innerHTML = `
+<div class="alert-card-header"><span class="alert-card-time">${timeStr}</span><span class="alert-card-badge">${alert.threat_level || 'CRITICAL'}</span></div><div class="alert-card-title">${cls}</div><div class="alert-card-conf"><div class="alert-card-conf-fill" style="width: ${confPct}%;"></div></div><div style="font-size:0.65rem; color:var(--gray); display:flex; justify-content:space-between;"><span>CONFIDENCE: ${confPct}%</span><span>SUBJ #${alert.subject_id !== undefined ? alert.subject_id : '0'}</span></div><img class="alert-card-thumb" src="data:image/jpeg;base64,${alert.snapshot_base64}" alt="Alert Crop"><div><button class="btn-dismiss">ACKNOWLEDGE & DISMISS</button></div>
+`;
+card.querySelector('.btn-dismiss').onclick = (e) => {
+e.stopPropagation();
+card.remove();
+if (carousel.querySelectorAll('.alert-card').length === 0 && emptyState) {
+emptyState.style.display = 'block';
+}
+};
+card.onclick = () => openModal({
+event_id: alert.event_id,
+timestamp: alert.timestamp,
+threat_level: alert.threat_level,
+subject_id: alert.subject_id,
+primary_class: cls,
+confidence: conf,
+bounding_box: alert.bounding_box,
+snapshot_base64: alert.snapshot_base64,
+source: "Live WebSocket"
+});
+carousel.prepend(card);
+const cards = carousel.querySelectorAll('.alert-card');
+if (cards.length > 25) cards[cards.length - 1].remove();
+}
+async function fetchEvents() {
+try {
+const res = await fetch('/api/events');
+if (!res.ok) return [];
+const data = await res.json();
+appState.lastEvents = data.events || [];
+renderDashboardRecentAlerts(appState.lastEvents);
+return appState.lastEvents;
+} catch (_) { return []; }
+}
+function renderDashboardRecentAlerts(events) {
+const emptyEl = $('dash-alerts-empty');
+const tableEl = $('dash-alerts-table');
+const tbody = $('dash-alerts-tbody');
+if (!events || events.length === 0) {
+if (emptyEl) emptyEl.style.display = 'flex';
+if (tableEl) tableEl.style.display = 'none';
+return;
+}
+if (emptyEl) emptyEl.style.display = 'none';
+if (tableEl) tableEl.style.display = 'table';
+tbody.innerHTML = '';
+events.slice(-5).reverse().forEach(evt => {
+const tr = document.createElement('tr');
+const norm = normalizeClass(evt.primary_class);
+const conf = evt.confidence !== undefined && evt.confidence !== null
+? (evt.confidence * 100).toFixed(0) + '%' : '—';
+const timeStr = formatLocalTime(evt.timestamp);
+tr.innerHTML = `
+<td style="color:var(--cyan); font-family:inherit;">${timeStr}</td><td style="font-weight:bold; color:var(--red);">${norm}</td><td><span class="pill" style="background:rgba(255,51,85,0.15); color:var(--red); padding:2px 5px;">${evt.threat_level || 'CRITICAL'}</span></td><td>${conf}</td><td>#${evt.subject_id !== undefined ? evt.subject_id : '0'}</td><td style="color:var(--dim);">${evt.source || 'live'}</td>
+`;
+tr.onclick = () => openModal(evt);
+tbody.appendChild(tr);
+});
+}
+const dropzone = $('dropzone');
+if (dropzone) {
+['dragenter', 'dragover'].forEach(n => dropzone.addEventListener(n, (e) => { e.preventDefault(); dropzone.classList.add('dragover'); }));
+['dragleave', 'drop'].forEach(n => dropzone.addEventListener(n, (e) => { e.preventDefault(); dropzone.classList.remove('dragover'); }));
+dropzone.addEventListener('drop', (e) => {
+const f = e.dataTransfer?.files?.[0];
+if (f) handleFileSelect(f);
+});
+}
+function handleFileSelect(file) {
+if (!file) return;
+const allowed = ['.mp4', '.mov', '.avi', '.mkv', '.webm'];
+const ext = '.' + file.name.split('.').pop().toLowerCase();
+if (!allowed.includes(ext)) {
+showToast(`Unsupported file type '${ext}'. Allowed: MP4, MOV, AVI, MKV, WEBM`, true);
+return;
+}
+if (file.size > 200 * 1024 * 1024) {
+showToast("File exceeds 200 MB maximum size limit.", true);
+return;
+}
+appState.selectedFile = file;
+$('chosen-file-name').textContent = file.name;
+$('chosen-file-size').textContent = `(${(file.size / (1024*1024)).toFixed(1)} MB)`;
+$('file-chosen-box').style.display = 'block';
+}
+function resetUploadView() {
+appState.selectedFile = null;
+$('video-file-input').value = '';
+$('file-chosen-box').style.display = 'none';
+$('upload-dropzone-view').style.display = 'block';
+$('upload-processing-view').style.display = 'none';
+$('upload-results-view').style.display = 'none';
+const btn = $('btn-start-analyze');
+if (btn) btn.disabled = false;
+}
+function startVideoUpload() {
+if (!appState.selectedFile) return;
+const maxFrames = $('upload-max-frames').value || '300';
+const privacyMode = $('upload-privacy-toggle').checked ? 'true' : 'false';
+const btn = $('btn-start-analyze');
+if (btn) btn.disabled = true;
+const formData = new FormData();
+formData.append('file', appState.selectedFile);
+formData.append('max_frames', maxFrames);
+formData.append('privacy', privacyMode);
+formData.append('stride', $('upload-stride')?.value || '3');
+$('upload-dropzone-view').style.display = 'none';
+$('upload-processing-view').style.display = 'block';
+$('upload-progress-title').textContent = 'Uploading Clip...';
+const progressBar = $('upload-progress-bar');
+if (progressBar) {
+progressBar.className = 'progress-bar-fill';
+progressBar.style.width = '0%';
+}
+$('upload-progress-sub').textContent = 'Uploading video file to server...';
+let uploadStart = Date.now();
+let analyzeTimer = null;
+const cleanup = () => {
+if (analyzeTimer) { clearInterval(analyzeTimer); analyzeTimer = null; }
+if (btn) btn.disabled = false;
+if (progressBar) progressBar.className = 'progress-bar-fill';
+};
+const xhr = new XMLHttpRequest();
+xhr.open('POST', '/api/analyze', true);
+xhr.upload.onprogress = (e) => {
+if (e.lengthComputable) {
+const pct = Math.round((e.loaded / e.total) * 100);
+if (progressBar) progressBar.style.width = `${pct}%`;
+if (pct >= 100) {
+$('upload-progress-title').textContent = 'Analyzing Hostile Postures...';
+if (progressBar) progressBar.className = 'progress-bar-fill indeterminate';
+if (!analyzeTimer) {
+uploadStart = Date.now();
+analyzeTimer = setInterval(() => {
+const sec = ((Date.now() - uploadStart) / 1000).toFixed(1);
+const sub = $('upload-progress-sub');
+if (sub) sub.textContent = `Processing on CPU… ${sec}s · Do not close the tab`;
+}, 100);
+}
+} else {
+$('upload-progress-title').textContent = `Uploading Video: ${pct}%`;
+}
+}
+};
+xhr.onload = () => {
+cleanup();
+if (xhr.status === 200) {
+try {
+renderUploadResults(JSON.parse(xhr.responseText));
+setTimeout(() => { fetchEvents(); fetchStats(); }, 2000);
+} catch (_) {
+showToast("Failed to parse analysis result.", true);
+resetUploadView();
+}
+} else {
+let errMsg = `Upload failed (${xhr.status})`;
+try {
+const errData = JSON.parse(xhr.responseText);
+if (errData.detail) errMsg = errData.detail;
+} catch (_) {}
+showToast(errMsg, true);
+resetUploadView();
+}
+};
+xhr.onerror = () => {
+cleanup();
+showToast("Network error during video analysis upload.", true);
+resetUploadView();
+};
+xhr.send(formData);
+}
+function renderUploadResults(data) {
+$('upload-processing-view').style.display = 'none';
+$('upload-results-view').style.display = 'block';
+const banner = $('upload-verdict-banner');
+const title = $('upload-verdict-title');
+if (data.threats_total > 0) {
+banner.className = 'verdict-header-banner verdict-threat corner-frame';
+title.textContent = `THREATS FOUND: ${data.threats_total}`;
+} else {
+banner.className = 'verdict-header-banner verdict-clear corner-frame';
+title.textContent = `ALL CLEAR — NO HOSTILE ACTIVITY`;
+}
+const mockBanner = $('upload-mock-banner');
+if (data.note) {
+mockBanner.style.display = 'flex';
+$('upload-mock-text').textContent = data.note;
+} else {
+mockBanner.style.display = 'none';
+}
+$('res-duration').textContent = `${data.duration_s || 0}s`;
+$('res-frames').textContent = `${data.frames_processed || 0}`;
+$('res-score').textContent = `${data.max_score || 0}`;
+$('res-subjects').textContent = `${data.unique_tracked_ids || 0}`;
+$('res-walltime').textContent = `${data.analyze_seconds || 0}s`;
+renderPerClassBars('upload-per-class-list', getNormalizedPerClassCounts(data.per_class_counts));
+const timelineList = $('upload-timeline-list');
+timelineList.innerHTML = '';
+const events = data.events || [];
+if (events.length === 0) {
+timelineList.innerHTML = '<div style="padding:14px; color:var(--gray); text-align:center;">No alert events were triggered during this clip.</div>';
+} else {
+events.sort((a, b) => (a.t_seconds || 0) - (b.t_seconds || 0));
+events.forEach(evt => {
+const row = document.createElement('div');
+row.className = 'timeline-row';
+const cls = normalizeClass(evt.classifications?.[0]?.type || 'Aggressive person');
+const conf = evt.classifications?.[0]?.confidence !== undefined
+? Number(evt.classifications[0].confidence).toFixed(2)
+: (evt.confidence ? Number(evt.confidence).toFixed(2) : '0.90');
+const tSec = evt.t_seconds !== undefined ? evt.t_seconds : (evt.frame_idx ? (evt.frame_idx/25).toFixed(2) : 0);
+row.innerHTML = `
+<div><div class="timeline-time-badge">[t=${tSec}s] ${cls.toUpperCase()} ${conf} · ${evt.threat_level || 'CRITICAL'}</div><div class="timeline-class-info">Subject #${evt.subject_id !== undefined ? evt.subject_id : '0'} · Frame #${evt.frame_idx || '—'}</div></div><img class="timeline-thumb" src="data:image/jpeg;base64,${evt.snapshot_base64}" alt="Snapshot at ${tSec}s">
+`;
+row.onclick = () => openModal({
+event_id: evt.event_id,
+timestamp: evt.timestamp,
+threat_level: evt.threat_level,
+subject_id: evt.subject_id,
+primary_class: cls,
+confidence: conf,
+bounding_box: evt.bounding_box,
+snapshot_base64: evt.snapshot_base64,
+source: `Upload: ${data.filename}`
+});
+timelineList.appendChild(row);
+});
+}
+const noteEl = $('res-timeline-note');
+if (data.events_truncated) {
+noteEl.textContent = "SHOWING FIRST 30 ALERTS (TRUNCATED)";
+noteEl.style.color = "var(--amber)";
+} else {
+noteEl.textContent = "SORTED BY TIME SECONDS";
+noteEl.style.color = "var(--dim)";
+}
+}
+async function renderAnalyticsPage() {
+const events = await fetchEvents();
+await fetchStats();
+const emptyPanel = $('analytics-empty-panel');
+const contentView = $('analytics-content-view');
+const hasEvents = events && events.length > 0;
+const hasStats = (appState.threatsTotal > 0) || Object.values(appState.perClassCounts || {}).some(v => Number(v) > 0);
+if (!hasEvents && !hasStats) {
+if (emptyPanel) emptyPanel.style.display = 'block';
+if (contentView) contentView.style.display = 'none';
+return;
+}
+if (emptyPanel) emptyPanel.style.display = 'none';
+if (contentView) contentView.style.display = 'block';
+const actionCounts = {};
+CANONICAL_CLASSES.forEach(c => actionCounts[c] = 0);
+if (hasEvents) {
+events.forEach(ev => {
+const norm = normalizeClass(ev.primary_class || (ev.classifications && ev.classifications[0]?.type));
+actionCounts[norm] = (actionCounts[norm] || 0) + 1;
+});
+} else {
+const normStats = getNormalizedPerClassCounts(appState.perClassCounts);
+Object.assign(actionCounts, normStats);
+}
+renderPerClassBars('analytics-action-bars', actionCounts);
+const hours = new Array(24).fill(0);
+events.forEach(ev => {
+try {
+const h = new Date(ev.timestamp).getHours();
+if (!isNaN(h) && h >= 0 && h < 24) hours[h]++;
+} catch (_) {}
+});
+const maxHourVal = Math.max(1, ...hours);
+const hourChart = $('analytics-hour-chart');
+if (hourChart) {
+hourChart.innerHTML = '';
+hours.forEach((count, idx) => {
+const col = document.createElement('div');
+col.className = 'hour-col';
+const heightPct = count > 0 ? Math.max(8, Math.round((count / maxHourVal) * 100)) : 3;
+col.innerHTML = `
+<div class="hour-tooltip">${String(idx).padStart(2, '0')}:00 · ${count} alert${count === 1 ? '' : 's'}</div><div class="hour-bar ${count > 0 ? 'has-data' : ''}" style="height: ${heightPct}%;"></div><div class="hour-label">${String(idx).padStart(2, '0')}</div>
+`;
+hourChart.appendChild(col);
+});
+}
+const confBins = { "<0.5": 0, "0.5–0.6": 0, "0.6–0.7": 0, "0.7–0.8": 0, "0.8–0.9": 0, "0.9–1.0": 0 };
+events.forEach(ev => {
+const c = ev.confidence !== undefined && ev.confidence !== null
+? Number(ev.confidence)
+: (ev.classifications && ev.classifications[0]?.confidence ? Number(ev.classifications[0].confidence) : 0.88);
+if (c < 0.5) confBins["<0.5"]++;
+else if (c < 0.6) confBins["0.5–0.6"]++;
+else if (c < 0.7) confBins["0.6–0.7"]++;
+else if (c < 0.8) confBins["0.7–0.8"]++;
+else if (c < 0.9) confBins["0.8–0.9"]++;
+else confBins["0.9–1.0"]++;
+});
+const maxBinVal = Math.max(1, ...Object.values(confBins));
+const confList = $('analytics-conf-bins');
+if (confList) {
+confList.innerHTML = '';
+Object.entries(confBins).forEach(([binLabel, count]) => {
+const pct = count > 0 ? Math.round((count / maxBinVal) * 100) : 0;
+const row = document.createElement('div');
+row.className = 'conf-dist-row';
+row.innerHTML = `
+<div class="conf-dist-label">${binLabel}</div><div class="conf-dist-track"><div class="conf-dist-fill" style="width: ${pct}%;"></div></div><div class="conf-dist-count">${count}</div>
+`;
+confList.appendChild(row);
+});
+}
+const tbody = $('analytics-events-tbody');
+if (tbody) {
+tbody.innerHTML = '';
+events.slice(-10).reverse().forEach(ev => {
+const tr = document.createElement('tr');
+const norm = normalizeClass(ev.primary_class);
+const conf = ev.confidence !== undefined && ev.confidence !== null ? (ev.confidence * 100).toFixed(0) + '%' : '—';
+const timeStr = formatLocalTime(ev.timestamp);
+tr.innerHTML = `
+<td style="color:var(--cyan); font-family:inherit;">${timeStr}</td><td style="font-weight:bold; color:var(--red);">${norm}</td><td><span class="pill" style="background:rgba(255,51,85,0.15); color:var(--red); padding:2px 5px;">${ev.threat_level || 'CRITICAL'}</span></td><td>${conf}</td><td>#${ev.subject_id !== undefined ? ev.subject_id : '0'}</td><td style="color:var(--dim);">${ev.source || 'live'}</td><td><button class="btn-dismiss" style="width:auto; padding:2px 7px;" onclick='openModal(${JSON.stringify(ev)})'>View</button></td>
+`;
+tbody.appendChild(tr);
+});
+}
+}
+document.addEventListener('visibilitychange', () => {
+if (!document.hidden && appState.activeTab === 'analytics') {
+renderAnalyticsPage();
+}
+});
+fetchHealth();
+fetchStats();
+fetchEvents();
+connectAlertsWebSocket();
+setInterval(fetchStats, 2000);
+setInterval(fetchHealth, 10000);
+</script>
+</body>
+</html>

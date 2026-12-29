@@ -1,0 +1,13 @@
+# Hostile Posture Detection - backend deps
+# On Windows with NVIDIA GPU: install torch first per https://pytorch.org (CUDA wheel),
+# then: pip install -r requirements.txt
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+python-multipart
+websockets>=12
+opencv-python>=4.8   # single OpenCV (never also install opencv-contrib / -headless mix)
+numpy<2
+torch>=2.0           # CPU or CUDA per your machine
+ultralytics>=8.2
+pytest>=8
